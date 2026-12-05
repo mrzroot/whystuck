@@ -1,3 +1,5 @@
+<p align="center"><a href="https://mrzroot.github.io/whystuck/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/mrz-banner-dark.svg"><img src=".github/assets/mrz-banner-light.svg" alt="whystuck (چرا گیر کرد): Hung-command diagnosis" width="100%"></picture></a></p>
+
 <div dir="rtl" align="right">
 
 # whystuck
