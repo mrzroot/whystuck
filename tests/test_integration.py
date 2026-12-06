@@ -126,6 +126,13 @@ def test_cat_is_stdin_wait():
     assert first_verdict(doc)["id"] == "stdin_wait"
 
 
+@pytest.mark.skipif(sys.version_info < (3, 10), reason="os.splice needs Python 3.10")
+def test_splice_from_terminal_is_stdin_wait():
+    # uutils cat waits in splice(2), not read(2)
+    _, doc = run_json("--idle", "1", "--kill", "--", PY, "-c", "import os; r, w = os.pipe(); os.splice(0, w, 4096)")
+    assert first_verdict(doc)["id"] == "stdin_wait"
+
+
 def test_password_prompt_via_getpass_tty():
     _, doc = run_json("--idle", "1", "--kill", "--", PY, "-c", "import getpass; getpass.getpass('[sudo] password for bob: ')")
     v = first_verdict(doc)
