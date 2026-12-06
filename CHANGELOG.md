@@ -3,6 +3,14 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- A process waiting for terminal input in `splice(2)`, `readv(2)` or `pread64(2)` is now recognised as `stdin_wait`. Ubuntu 25.10+ ships uutils `cat`, which waits in `splice(2)`, so `whystuck -- cat` reported `unknown` there.
+
+### Added
+- CI runs the test suite on every push and pull request (Python 3.10 and 3.13).
+
 ## [0.2.0] - 2026-11-26
 
 ### Added

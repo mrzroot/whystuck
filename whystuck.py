@@ -770,12 +770,14 @@ def classify(snapshot: Snapshot, rules: Optional[Sequence[Rule]] = None) -> Verd
 _SYSCALLS = {
     "x86_64": {0: "read", 7: "poll", 23: "select", 270: "pselect6", 271: "ppoll", 232: "epoll_wait", 281: "epoll_pwait",
                202: "futex", 43: "accept", 288: "accept4", 42: "connect", 45: "recvfrom", 73: "flock", 61: "wait4",
-               35: "nanosleep", 230: "clock_nanosleep", 34: "pause", 72: "fcntl"},
+               35: "nanosleep", 230: "clock_nanosleep", 34: "pause", 72: "fcntl", 17: "pread64", 19: "readv",
+               275: "splice", 295: "preadv", 327: "preadv2"},
     "aarch64": {63: "read", 73: "ppoll", 72: "pselect6", 22: "epoll_pwait", 98: "futex", 202: "accept", 242: "accept4",
                 203: "connect", 207: "recvfrom", 32: "flock", 260: "wait4", 101: "nanosleep", 115: "clock_nanosleep",
-                25: "fcntl"},
+                25: "fcntl", 65: "readv", 67: "pread64", 69: "preadv", 76: "splice", 286: "preadv2"},
 }
-_READ_NR = {"x86_64": 0, "aarch64": 63}
+# read-like syscalls whose first argument is the fd being read; uutils cat (Ubuntu 25.10+) waits in splice(2)
+_READ_NR = {"x86_64": {0, 17, 19, 275, 295, 327}, "aarch64": {63, 65, 67, 69, 76, 286}}
 _TTY_WCHAN = {"n_tty_read", "wait_woken", "tty_read"}
 _TCP_STATES = {"01": "ESTABLISHED", "02": "SYN_SENT", "03": "SYN_RECV", "04": "FIN_WAIT1", "05": "FIN_WAIT2",
                "06": "TIME_WAIT", "07": "CLOSE", "08": "CLOSE_WAIT", "09": "LAST_ACK", "0A": "LISTEN", "0B": "CLOSING"}
@@ -967,7 +969,7 @@ def _collect_linux(root: int, *, session: bool, sample: float, tail: str) -> Tup
         all_paths += paths
         stdin_t = fds.get(0)
         blocking = None
-        if syscall and read_nr is not None and syscall["nr"] == read_nr and syscall["args"]:
+        if syscall and read_nr is not None and syscall["nr"] in read_nr and syscall["args"]:
             fd = syscall["args"][0]
             tgt = fds.get(fd) or _readlink(f"/proc/{pid}/fd/{fd}")
             if tgt:
